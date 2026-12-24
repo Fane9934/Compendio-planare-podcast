@@ -139,7 +139,7 @@ def sincronizza(cartella, chiave):
 if __name__ == "__main__":
     chiave = os.environ.get("GDRIVE_API_KEY", "").strip()
     cartella = id_cartella(os.environ.get("DRIVE_FOLDER", ""))
-    if not chiave or not cartella:
-        print("::notice::Drive non ancora configurato: pubblico la pagina così com'è.")
+    if not chiave or not re.fullmatch(r"[\w-]{10,}", cartella):
+        print("::warning::Chiave o link della cartella Drive mancanti: pubblico la pagina così com'è.")
     else:
         sincronizza(cartella, chiave)
