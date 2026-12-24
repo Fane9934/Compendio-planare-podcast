@@ -1,0 +1,58 @@
+name: Aggiorna il Compendio
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 * * * *"   # ogni ora
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: compendio
+  cancel-in-progress: false
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Copia gli episodi da Drive
+        env:
+          GDRIVE_API_KEY: ${{ secrets.GDRIVE_API_KEY }}
+          DRIVE_FOLDER: ${{ vars.DRIVE_FOLDER }}
+        run: python3 scripts/sincronizza.py
+      - name: Salva le novità
+        id: salva
+        run: |
+          git add -A audio testi episodi.json
+          if git diff --cached --quiet; then
+            echo "nuovo=no" >> "$GITHUB_OUTPUT"
+          else
+            git config user.name "compendio-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Nuovi episodi"
+            git push
+            echo "nuovo=si" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Prepara la pagina
+        if: steps.salva.outputs.nuovo == 'si' || github.event_name != 'schedule'
+        run: |
+          mkdir _sito
+          cp -r index.html episodi.json audio testi _sito/
+      - uses: actions/configure-pages@v6
+        if: steps.salva.outputs.nuovo == 'si' || github.event_name != 'schedule'
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.salva.outputs.nuovo == 'si' || github.event_name != 'schedule'
+        with:
+          path: _sito
+      - id: deploy
+        uses: actions/deploy-pages@v5
+        if: steps.salva.outputs.nuovo == 'si' || github.event_name != 'schedule'

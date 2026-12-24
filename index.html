@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0820">
+<title>Compendio Planare</title>
+<style>
+:root{--fondo:#0b0820;--carta:#17123a;--testo:#ece8ff;--tenue:#a59fce;--oro:#e8c674;--bordo:#352d6b}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--fondo);color:var(--testo);font:17px/1.45 system-ui,sans-serif;padding-bottom:250px;min-height:100vh}
+#cielo{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+header{text-align:center;padding:28px 16px 18px}
+.portale{width:112px;height:112px;margin:0 auto 14px;display:block}
+.portale g{transform-origin:60px 60px;animation:gira 40s linear infinite}
+.portale g:nth-child(2){animation-duration:26s;animation-direction:reverse}
+.portale g:nth-child(3){animation-duration:14s}
+@keyframes gira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.portale g{animation:none}}
+h1{font:700 2rem/1.15 Georgia,"Times New Roman",serif;color:var(--oro);letter-spacing:.04em}
+header p{color:var(--tenue);font-style:italic;margin-top:6px}
+main{max-width:640px;margin:0 auto;padding:0 14px}
+.ep{--piano:250;display:flex;gap:14px;align-items:center;width:100%;text-align:left;color:inherit;font:inherit;background:var(--carta);border:1px solid var(--bordo);border-left:5px solid hsl(var(--piano) 75% 65%);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer}
+.riga{display:flex;gap:8px;margin-bottom:10px}
+.riga .ep{margin:0;flex:1;min-width:0}
+.leggi{flex:none;width:72px;font:600 .95rem system-ui,sans-serif;color:var(--oro);background:var(--carta);border:1px solid var(--bordo);border-radius:14px;cursor:pointer}
+#pagina{position:fixed;inset:0 0 var(--alto,230px) 0;background:var(--fondo);overflow:auto;padding:0 18px 24px}
+#pagina[hidden]{display:none}
+#pagina div{max-width:640px;margin:0 auto}
+#pagina header{position:sticky;top:0;background:var(--fondo);display:flex;gap:12px;align-items:center;text-align:left;padding:12px 0}
+#pagina h2{flex:1;font:700 1.2rem Georgia,serif;color:var(--oro)}
+#chiudi{width:48px;height:48px;border-radius:50%;border:1px solid var(--bordo);background:var(--carta);color:var(--testo);font-size:1.2rem}
+#corpo{white-space:pre-wrap;overflow-wrap:anywhere;font:1.1rem/1.65 Georgia,serif}
+.ep.attivo{border-color:var(--oro);border-left-color:var(--oro)}
+.num{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 1.1rem Georgia,serif;background:radial-gradient(circle,hsl(var(--piano) 70% 35%),#0b0820 75%);border:1px solid hsl(var(--piano) 75% 65%)}
+.ep b{display:block;font-family:Georgia,serif;overflow-wrap:anywhere}
+.ep small{color:var(--tenue)}
+.vuoto{text-align:center;color:var(--tenue);padding:30px 10px}
+#lettore{position:fixed;left:0;right:0;bottom:0;background:#120d30f5;border-top:1px solid var(--oro);padding:12px 16px calc(14px + env(safe-area-inset-bottom))}
+.interno{max-width:620px;margin:0 auto}
+#ora{font-family:Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+#barra{width:100%;height:32px;accent-color:var(--oro)}
+.tempi{display:flex;justify-content:space-between;color:var(--tenue);font-size:.85rem;font-variant-numeric:tabular-nums}
+.tasti{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:6px}
+.tasti button{font:600 1rem system-ui,sans-serif;color:var(--testo);background:var(--carta);border:1px solid var(--bordo);border-radius:999px;width:64px;height:54px;cursor:pointer}
+.tasti #play{width:74px;height:74px;background:var(--oro);color:#1a1238;border:0;font-size:1.6rem}
+button:disabled{opacity:.45}
+</style>
+</head>
+<body>
+<canvas id="cielo" aria-hidden="true"></canvas>
+<header>
+<svg class="portale" viewBox="0 0 120 120" aria-hidden="true" fill="none">
+<g stroke="#e8c674" stroke-width="1.5"><circle cx="60" cy="60" r="55" stroke-dasharray="2 9"/><circle cx="60" cy="5" r="4" fill="#e8c674"/></g>
+<g stroke="#8f7bff" stroke-width="2"><circle cx="60" cy="60" r="41" stroke-dasharray="60 26"/><circle cx="60" cy="101" r="5" fill="#5fd3c4" stroke="none"/></g>
+<g stroke="#5fd3c4" stroke-width="2"><circle cx="60" cy="60" r="26" stroke-dasharray="30 12"/><circle cx="86" cy="60" r="3.5" fill="#ff8a7a" stroke="none"/></g>
+<circle cx="60" cy="60" r="11" fill="#ece8ff" opacity=".9"/>
+</svg>
+<h1>Compendio Planare</h1>
+<p>Cronache e segreti del multiverso</p>
+</header>
+<main id="lista"><p class="vuoto">Apro il portale…</p></main>
+
+<section id="pagina" hidden aria-label="Testo"><div><header><h2 id="nome"></h2><button id="chiudi" aria-label="Chiudi il testo">✕</button></header><article id="corpo"></article></div></section>
+
+<section id="lettore" aria-label="Lettore">
+<div class="interno">
+<div id="ora">Scegli una cronaca</div>
+<input id="barra" type="range" min="0" max="1000" value="0" aria-label="Posizione" disabled>
+<div class="tempi"><span id="t">0:00</span><span id="d">0:00</span></div>
+<div class="tasti">
+<button id="indietro" disabled aria-label="Indietro di 15 secondi">−15</button>
+<button id="play" disabled aria-label="Riproduci">▶</button>
+<button id="avanti" disabled aria-label="Avanti di 15 secondi">+15</button>
+<button id="vel" aria-label="Velocità">1×</button>
+</div>
+</div>
+</section>
+<audio id="audio" preload="metadata"></audio>
+
+<script>
+const $ = id => document.getElementById(id);
+const audio = $("audio"), barra = $("barra");
+let episodi = [], attuale = null, trascino = false;
+let stato = {pos:{}, fatti:{}, vel:1, ultimo:null};
+try { Object.assign(stato, JSON.parse(localStorage.getItem("compendio"))); } catch {}
+const salva = () => { try { localStorage.setItem("compendio", JSON.stringify(stato)); } catch {} };
+const ora = s => { s = Math.floor(s || 0); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), z = String(s%60).padStart(2,"0");
+  return h ? `${h}:${String(m).padStart(2,"0")}:${z}` : `${m}:${z}`; };
+
+function disegna(){
+  const lista = $("lista"); lista.textContent = "";
+  if(!episodi.length){ lista.innerHTML = '<p class="vuoto">Il Compendio è ancora bianco. La prima cronaca arriverà presto.</p>'; return; }
+  episodi.forEach((e,i) => {
+    const b = document.createElement("button");
+    b.className = "ep" + (e === attuale ? " attivo" : "");
+    b.style.setProperty("--piano", (250 + i*67) % 360);
+    const n = document.createElement("span"); n.className = "num"; n.textContent = e.numero ?? "✦";
+    const x = document.createElement("span"), t = document.createElement("b"), s = document.createElement("small");
+    t.textContent = e.titolo;
+    s.textContent = !e.audio ? "Da leggere" : stato.fatti[e.id] ? "✓ Ascoltato" : stato.pos[e.id] > 5 ? "Riprendi da " + ora(stato.pos[e.id]) : "Da ascoltare";
+    x.append(t,s); b.append(n,x); b.onclick = () => e.audio ? scegli(e, true) : leggiTesto(e);
+    const r = document.createElement("div"); r.className = "riga"; r.append(b);
+    if(e.audio && e.testo){ const l = document.createElement("button"); l.className = "leggi"; l.textContent = "Leggi"; l.onclick = () => leggiTesto(e); r.append(l); }
+    lista.append(r);
+  });
+}
+
+function scegli(e, avvia){
+  if(e !== attuale){
+    attuale = e; stato.ultimo = e.id;
+    audio.src = e.audio + "?v=" + encodeURIComponent(e.v_audio || "");
+    const da = stato.fatti[e.id] ? 0 : stato.pos[e.id] || 0;
+    audio.addEventListener("loadedmetadata", () => { if(attuale === e) audio.currentTime = da; audio.playbackRate = stato.vel; }, {once:true});
+    $("ora").textContent = e.titolo;
+    for(const id of ["play","indietro","avanti"]) $(id).disabled = false;
+    barra.disabled = false; salva(); disegna();
+    if("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({title:e.titolo, artist:"Compendio Planare"});
+  }
+  if(avvia) audio.play().catch(() => {});
+}
+
+function leggiTesto(e){
+  const url = e.testo + "?v=" + encodeURIComponent(e.v_testo || "");
+  if(e.testo.endsWith(".pdf")){ window.open(url, "_blank"); return; }
+  document.documentElement.style.setProperty("--alto", $("lettore").offsetHeight + "px");
+  $("nome").textContent = e.titolo; $("corpo").textContent = "Srotolo la pergamena…";
+  $("pagina").hidden = false; $("pagina").scrollTop = 0; document.body.style.overflow = "hidden";
+  fetch(url).then(r => { if(!r.ok) throw 0; return r.text(); })
+    .then(t => { if($("nome").textContent === e.titolo) $("corpo").textContent = t.replace(/^\uFEFF/, "").replace(/^#+ |\*\*/gm, ""); })
+    .catch(() => $("corpo").textContent = "Testo non disponibile: riprova tra poco.");
+}
+$("chiudi").onclick = () => { $("pagina").hidden = true; document.body.style.overflow = ""; };
+
+const salta = s => { audio.currentTime = Math.max(0, Math.min(audio.duration || 0, audio.currentTime + s)); };
+$("play").onclick = () => audio.paused ? audio.play() : audio.pause();
+$("indietro").onclick = () => salta(-15);
+$("avanti").onclick = () => salta(15);
+const VEL = [1, 1.25, 1.5, 2, 0.8];
+$("vel").onclick = () => { stato.vel = VEL[(VEL.indexOf(stato.vel)+1) % VEL.length]; audio.playbackRate = stato.vel; $("vel").textContent = stato.vel + "×"; salva(); };
+$("vel").textContent = stato.vel + "×";
+barra.oninput = () => { trascino = true; $("t").textContent = ora(barra.value/1000*(audio.duration||0)); };
+barra.onchange = () => { audio.currentTime = barra.value/1000*(audio.duration||0); trascino = false; };
+
+audio.onplay = () => { $("play").textContent = "❚❚"; $("play").setAttribute("aria-label","Pausa"); };
+audio.onpause = () => { $("play").textContent = "▶"; $("play").setAttribute("aria-label","Riproduci"); salva(); disegna(); };
+audio.ondurationchange = () => $("d").textContent = ora(audio.duration);
+audio.ontimeupdate = () => {
+  if(!attuale || trascino) return;
+  $("t").textContent = ora(audio.currentTime);
+  barra.value = audio.duration ? audio.currentTime/audio.duration*1000 : 0;
+  if(audio.currentTime > 0){ stato.pos[attuale.id] = audio.currentTime; salva(); }
+};
+audio.onended = () => { stato.fatti[attuale.id] = true; delete stato.pos[attuale.id]; salva(); disegna(); };
+audio.onerror = () => { if(attuale) $("ora").textContent = "Il portale non si apre: riprova tra poco"; };
+if("mediaSession" in navigator){
+  const az = {play:() => audio.play(), pause:() => audio.pause(), seekbackward:() => salta(-15), seekforward:() => salta(15)};
+  for(const [k,f] of Object.entries(az)) navigator.mediaSession.setActionHandler(k,f);
+}
+
+// stelle: disegnate una volta, ridisegnate solo se cambia la larghezza
+let largo = 0;
+function cielo(){
+  if(innerWidth === largo) return; largo = innerWidth;
+  const c = $("cielo"), g = c.getContext("2d"); c.width = innerWidth; c.height = Math.max(innerHeight, screen.height);
+  for(const [x,y,col] of [[.15,.2,"#3b1d6e"],[.9,.55,"#0f4a5c"],[.3,.9,"#4a1840"]]){
+    const n = g.createRadialGradient(x*c.width,y*c.height,0,x*c.width,y*c.height,c.width*.8);
+    n.addColorStop(0,col+"99"); n.addColorStop(1,col+"00"); g.fillStyle = n; g.fillRect(0,0,c.width,c.height);
+  }
+  g.fillStyle = "#fff";
+  for(let i=0;i<220;i++){ g.globalAlpha = .2 + Math.random()*.7; g.beginPath(); g.arc(Math.random()*c.width, Math.random()*c.height, Math.random()*1.3, 0, 7); g.fill(); }
+}
+cielo(); addEventListener("resize", cielo);
+
+fetch("episodi.json", {cache:"no-store"}).then(r => r.json()).then(d => {
+  episodi = d; disegna();
+  const u = d.find(e => e.id === stato.ultimo); if(u) scegli(u, false);
+}).catch(() => { $("lista").innerHTML = '<p class="vuoto">Non riesco a leggere il Compendio. Ricarica la pagina.</p>'; });
+</script>
+</body>
+</html>
