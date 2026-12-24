@@ -39,7 +39,8 @@ def elenco(cartella, chiave):
 
 def numero_e_titolo(nome):
     base = Path(nome).stem.replace("_", " ").strip()
-    m = re.match(r"^(\d+)\s*[-–—.)]*\s*(.*)$", base)
+    # vale "06 - Titolo" e anche "Episodio 6 - Titolo" o "Ep. 6"
+    m = re.match(r"^(?:(?:episodio|ep\b)\.?\s*)?(\d+)\s*[-–—.:)]*\s*(.*)$", base, re.IGNORECASE)
     if m:
         return int(m.group(1)), m.group(2) or f"Episodio {int(m.group(1))}"
     return None, base
