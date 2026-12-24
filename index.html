@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0820">
 <title>Compendio Planare</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icona-192.png">
+<link rel="apple-touch-icon" href="icona-192.png">
 <style>
 :root{--fondo:#0b0820;--carta:#17123a;--testo:#ece8ff;--tenue:#a59fce;--oro:#e8c674;--bordo:#352d6b}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -173,6 +176,7 @@ function cielo(){
   for(let i=0;i<220;i++){ g.globalAlpha = .2 + Math.random()*.7; g.beginPath(); g.arc(Math.random()*c.width, Math.random()*c.height, Math.random()*1.3, 0, 7); g.fill(); }
 }
 cielo(); addEventListener("resize", cielo);
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
 fetch("episodi.json", {cache:"no-store"}).then(r => r.json()).then(d => {
   episodi = d; disegna();

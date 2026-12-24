@@ -46,7 +46,7 @@ jobs:
         if: steps.salva.outputs.nuovo == 'si' || github.event_name != 'schedule'
         run: |
           mkdir _sito
-          cp -r index.html episodi.json audio testi _sito/
+          cp -r index.html manifest.webmanifest sw.js icona-*.png episodi.json audio testi _sito/
       - uses: actions/configure-pages@v6
         if: steps.salva.outputs.nuovo == 'si' || github.event_name != 'schedule'
       - uses: actions/upload-pages-artifact@v5
