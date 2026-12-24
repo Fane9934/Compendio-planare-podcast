@@ -93,7 +93,7 @@ button:disabled{opacity:.45}
 const $ = id => document.getElementById(id);
 const audio = $("audio"), barra = $("barra");
 let episodi = [], attuale = null, trascino = false;
-let stato = {pos:{}, fatti:{}, vel:1, ultimo:null};
+let stato = {pos:{}, fatti:{}, letti:{}, vel:1, ultimo:null};
 try { Object.assign(stato, JSON.parse(localStorage.getItem("compendio"))); } catch {}
 const salva = () => { try { localStorage.setItem("compendio", JSON.stringify(stato)); } catch {} };
 const ora = s => { s = Math.floor(s || 0); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), z = String(s%60).padStart(2,"0");
@@ -109,7 +109,7 @@ function disegna(){
     const n = document.createElement("span"); n.className = "num"; n.textContent = e.numero ?? "✦";
     const x = document.createElement("span"), t = document.createElement("b"), s = document.createElement("small");
     t.textContent = e.titolo;
-    s.textContent = !e.audio ? "Da leggere" : stato.fatti[e.id] ? "✓ Ascoltato" : stato.pos[e.id] > 5 ? "Riprendi da " + ora(stato.pos[e.id]) : "Da ascoltare";
+    s.textContent = !e.audio ? (stato.letti[e.id] === (e.v_testo || "") ? "✓ Letto" : "Da leggere") : stato.fatti[e.id] ? "✓ Ascoltato" : stato.pos[e.id] > 5 ? "Riprendi da " + ora(stato.pos[e.id]) : "Da ascoltare";
     x.append(t,s); b.append(n,x); b.onclick = () => e.audio ? scegli(e, true) : leggiTesto(e);
     const r = document.createElement("div"); r.className = "riga"; r.append(b);
     if(e.audio && e.testo){ const l = document.createElement("button"); l.className = "leggi"; l.textContent = "Leggi"; l.onclick = () => leggiTesto(e); r.append(l); }
@@ -131,14 +131,15 @@ function scegli(e, avvia){
   if(avvia) audio.play().catch(() => {});
 }
 
+function segnaLetto(e){ stato.letti[e.id] = e.v_testo || ""; salva(); disegna(); }
 function leggiTesto(e){
   const url = e.testo + "?v=" + encodeURIComponent(e.v_testo || "");
-  if(e.testo.endsWith(".pdf")){ window.open(url, "_blank"); return; }
+  if(e.testo.endsWith(".pdf")){ window.open(url, "_blank"); segnaLetto(e); return; }
   document.documentElement.style.setProperty("--alto", $("lettore").offsetHeight + "px");
   $("nome").textContent = e.titolo; $("corpo").textContent = "Srotolo la pergamena…";
   $("pagina").hidden = false; $("pagina").scrollTop = 0; document.body.style.overflow = "hidden";
   fetch(url).then(r => { if(!r.ok) throw 0; return r.text(); })
-    .then(t => { if($("nome").textContent === e.titolo) $("corpo").textContent = t.replace(/^\uFEFF/, "").replace(/^#+ |\*\*/gm, ""); })
+    .then(t => { segnaLetto(e); if($("nome").textContent === e.titolo) $("corpo").textContent = t.replace(/^\uFEFF/, "").replace(/^#+ |\*\*/gm, ""); })
     .catch(() => $("corpo").textContent = "Testo non disponibile: riprova tra poco.");
 }
 $("chiudi").onclick = () => { $("pagina").hidden = true; document.body.style.overflow = ""; };
